@@ -1,0 +1,1825 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HINA — Little Wardrobe</title>
+  <meta name="description" content="HINA little wardrobe: an interactive rail of soft children's clothing." />
+  <meta property="og:title" content="HINA — Little Wardrobe" />
+  <meta property="og:description" content="HINA little wardrobe: an interactive rail of soft children's clothing." />
+  <meta property="og:type" content="website" />
+  <link rel="icon" href="data:," />
+  <script>
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      document.documentElement.classList.add('pre');
+    }
+    setTimeout(function () {
+      document.documentElement.classList.remove('pre');
+    }, 4000);
+  </script>
+  <style>
+    @font-face {
+      font-family: 'Noto Sans';
+      font-style: normal;
+      font-weight: 100 900;
+      font-display: swap;
+      src: url('https://fonts.gstatic.com/s/notosans/v42/o-0bIpQlx3QUlC5A4PNB6Ryti20_6n1iPHjc5a7duw.woff2') format('woff2');
+    }
+
+    :root {
+      --wall: #ECE6EB;
+      --ink: #32333F;
+      --muted: #6A6B80;
+      --value: #7173A6;
+      --periwinkle: #9D9FE4;
+      --blush: #E9ACA9;
+      --ease: cubic-bezier(.2, .75, .2, 1);
+      --ease-detail: cubic-bezier(.65, 0, .25, 1);
+      --ns: 1;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    body {
+      background: var(--wall);
+      color: var(--ink);
+      font-family: 'Noto Sans', system-ui, -apple-system, sans-serif;
+      font-weight: 400;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow: hidden;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Pre-entrance hidden state */
+    html.pre .garment,
+    html.pre .rail-svg,
+    html.pre .nav,
+    html.pre .left-index,
+    html.pre .footer,
+    html.pre .hint,
+    html.pre .pager,
+    html.pre .info-rule,
+    html.pre .btn-details,
+    html.pre .floor-shadow {
+      opacity: 0;
+    }
+
+    html.pre .reveal-line {
+      transform: translateY(105%);
+      opacity: 0;
+    }
+
+    /* Background wall */
+    .wall {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 70% 80% at 80% 40%, #F1EBEF 0%, transparent 70%),
+        linear-gradient(90deg, #DED7DD 0%, #E6E0E5 30%, #ECE6EB 60%, #EFE9ED 100%);
+    }
+
+    /* Top navigation (pinned to viewport edges) */
+    .nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(42px * var(--ns));
+      z-index: 250;
+      font-size: calc(10.5px * var(--ns));
+      letter-spacing: 0.19em;
+      color: var(--ink);
+      text-transform: uppercase;
+    }
+
+    .nav-logo {
+      position: absolute;
+      left: calc(57px * var(--ns));
+      top: calc(9px * var(--ns));
+      font-size: calc(24px * var(--ns));
+      font-weight: 300;
+      letter-spacing: 0.56em;
+      line-height: 1;
+      color: var(--ink);
+    }
+
+    .nav-links {
+      position: absolute;
+      left: 50%;
+      top: calc(14px * var(--ns));
+      transform: translateX(-50%);
+      display: flex;
+      align-items: center;
+      gap: calc(35px * var(--ns));
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+
+    .nav-links a.active {
+      position: relative;
+      display: inline-block;
+    }
+
+    .nav-links a.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0.2em;
+      bottom: -2px;
+      height: 1px;
+      background: var(--ink);
+    }
+
+    .nav-right {
+      position: absolute;
+      right: calc(54px * var(--ns));
+      top: calc(14px * var(--ns));
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+      line-height: 1.15;
+    }
+
+    .nav-search {
+      margin-right: calc(34px * var(--ns));
+    }
+
+    .nav-menu-label {
+      margin-right: calc(21px * var(--ns));
+    }
+
+    .burger {
+      position: relative;
+      width: calc(25px * var(--ns));
+      height: 13px;
+      flex-shrink: 0;
+    }
+
+    .burger span {
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: var(--ink);
+    }
+
+    .burger span:nth-child(1) { top: 0; }
+    .burger span:nth-child(2) { top: 6px; }
+    .burger span:nth-child(3) { top: 12px; }
+
+    /* Stage & 1440x900 frame */
+    .stage {
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      overflow: hidden;
+    }
+
+    .frame {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 1440px;
+      height: 900px;
+      transform-origin: 0 0;
+    }
+
+    /* Rail tube SVG */
+    .rail-svg {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 1440px;
+      height: 900px;
+      overflow: visible;
+      pointer-events: none;
+      z-index: 2;
+      clip-path: inset(0 0% 0 0);
+      transition: clip-path 0.7s var(--ease-detail);
+    }
+
+    body.detail .rail-svg {
+      clip-path: inset(0 46% 0 0);
+    }
+
+    /* Floor shadow */
+    .floor-shadow {
+      position: absolute;
+      left: 52px;
+      width: 600px;
+      height: 60px;
+      border-radius: 50%;
+      background: radial-gradient(ellipse at center, rgba(70, 60, 90, 0.14) 0%, transparent 70%);
+      pointer-events: none;
+      z-index: 5;
+      transition: top 0.55s var(--ease);
+    }
+
+    /* Garment sprites */
+    .rail-garments {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .garment {
+      position: absolute;
+      left: 0;
+      top: 0;
+      background-repeat: no-repeat;
+      background-size: 3312px 2480px;
+      pointer-events: none;
+      will-change: transform, opacity, filter;
+      transition:
+        transform 0.55s var(--ease),
+        opacity 0.35s ease,
+        filter 0.55s ease;
+    }
+
+    body.detail-anim .garment {
+      transition:
+        transform 0.7s var(--ease-detail),
+        opacity 0.55s ease,
+        filter 0.55s ease;
+    }
+
+    /* UI layer inside frame */
+    .ui {
+      position: absolute;
+      inset: 0;
+      z-index: 300;
+      pointer-events: none;
+    }
+
+    .reveal {
+      display: block;
+      overflow: hidden;
+    }
+
+    .reveal-line {
+      display: block;
+    }
+
+    .swap {
+      transition: opacity 0.22s ease, transform 0.32s var(--ease);
+    }
+
+    .swap.out {
+      opacity: 0;
+      transform: translateY(5px);
+    }
+
+    /* Left index */
+    .left-index {
+      position: absolute;
+      left: 40px;
+      top: 250px;
+      font-size: 10px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+    }
+
+    .index-track {
+      position: relative;
+      width: 1px;
+      height: 77px;
+      margin-top: 12px;
+      background: rgba(50, 51, 63, 0.18);
+    }
+
+    .index-fill {
+      position: absolute;
+      inset: 0;
+      background: var(--ink);
+      transform-origin: top center;
+      transform: scaleY(0.083333);
+      transition: transform 0.55s var(--ease);
+    }
+
+    .index-total {
+      margin-top: 19px;
+    }
+
+    /* Right-hand info column */
+    .info {
+      position: absolute;
+      left: 1118px;
+      top: 198px;
+      width: 310px;
+      transition: transform 0.75s var(--ease-detail);
+    }
+
+    body.detail .info {
+      transform: translateX(-328px);
+    }
+
+    .info-counter {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      height: 18px;
+      line-height: 18px;
+      text-transform: uppercase;
+    }
+
+    .info-title {
+      margin-top: 28px;
+      font-size: 31px;
+      font-weight: 300;
+      letter-spacing: 0.14em;
+      line-height: 35px;
+      min-height: 70px;
+      white-space: nowrap;
+      text-transform: uppercase;
+      color: var(--ink);
+    }
+
+    .info-rule {
+      margin-top: 36px;
+      width: 20px;
+      height: 1px;
+      background: var(--muted);
+      opacity: 0.7;
+    }
+
+    .info-desc {
+      margin-top: 24px;
+      font-size: 13px;
+      letter-spacing: 0.088em;
+      line-height: 24px;
+      color: var(--muted);
+      width: 300px;
+    }
+
+    .info-specs {
+      margin-top: 54px;
+      font-size: 10px;
+      letter-spacing: 0.16em;
+      line-height: 27px;
+      text-transform: uppercase;
+    }
+
+    .spec-row {
+      display: flex;
+      white-space: nowrap;
+    }
+
+    .spec-row .reveal-line {
+      display: flex;
+      align-items: baseline;
+    }
+
+    .spec-label {
+      display: inline-block;
+      width: 117px;
+      flex-shrink: 0;
+      color: var(--ink);
+    }
+
+    .spec-value {
+      color: var(--value);
+      letter-spacing: 0.14em;
+    }
+
+    .btn-details {
+      margin-top: 50px;
+      display: inline-flex;
+      align-items: center;
+      gap: 14px;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink);
+      padding-bottom: 7px;
+      border-bottom: 1px solid var(--ink);
+      pointer-events: auto;
+      transition: opacity 0.25s ease;
+    }
+
+    .btn-details:hover {
+      opacity: 0.7;
+    }
+
+    .btn-details svg {
+      flex-shrink: 0;
+      transition: transform 0.35s var(--ease);
+    }
+
+    .btn-details:hover svg {
+      transform: translate(2px, -2px);
+    }
+
+    /* Pager */
+    .pager {
+      position: absolute;
+      left: 1118px;
+      top: 752px;
+      width: 270px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      pointer-events: auto;
+      transition: transform 0.75s var(--ease-detail), width 0.75s var(--ease-detail);
+    }
+
+    body.detail .pager {
+      transform: translateX(-328px);
+      width: 596px;
+    }
+
+    .pager-btn {
+      width: 38px;
+      height: 24px;
+      display: flex;
+      align-items: center;
+      opacity: 0.55;
+      transition: opacity 0.25s ease, transform 0.35s var(--ease);
+    }
+
+    .pager-btn--prev {
+      justify-content: flex-start;
+    }
+
+    .pager-btn--next {
+      justify-content: flex-end;
+    }
+
+    .pager-btn:hover {
+      opacity: 1;
+    }
+
+    .pager-btn--prev:hover {
+      transform: translateX(-2px);
+    }
+
+    .pager-btn--next:hover {
+      transform: translateX(2px);
+    }
+
+    .pager-counter {
+      font-size: 11px;
+      letter-spacing: 0.18em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    /* Detail panel */
+    .detail-panel {
+      position: absolute;
+      left: 1098px;
+      top: 118px;
+      width: 292px;
+      height: 700px;
+      opacity: 0;
+      transform: translateX(46px);
+      pointer-events: none;
+      transition: opacity 0.45s ease, transform 0.7s var(--ease);
+    }
+
+    body.detail .detail-panel {
+      opacity: 1;
+      transform: translateX(0);
+      pointer-events: auto;
+      transition: opacity 0.45s ease 0.32s, transform 0.7s var(--ease) 0.32s;
+    }
+
+    .detail-back {
+      position: absolute;
+      top: 0;
+      right: 0;
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 9.5px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--ink);
+      transition: opacity 0.25s ease;
+    }
+
+    .detail-back:hover {
+      opacity: 0.65;
+    }
+
+    .detail-meta {
+      position: absolute;
+      top: 52px;
+      left: 0;
+      width: calc(100% - 22px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 9.5px;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .detail-tabs {
+      position: absolute;
+      top: 80px;
+      left: 0;
+      width: calc(100% - 22px);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      border-bottom: 1px solid rgba(50, 51, 63, 0.14);
+    }
+
+    .detail-tab {
+      position: relative;
+      text-align: left;
+      font-size: 8.5px;
+      letter-spacing: 0.16em;
+      color: var(--muted);
+      text-transform: uppercase;
+      padding: 0 0 8px 0;
+      white-space: nowrap;
+      transition: color 0.3s ease;
+    }
+
+    .detail-tab:hover {
+      color: var(--ink);
+    }
+
+    .detail-tab.active {
+      color: var(--ink);
+    }
+
+    .detail-tab.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 14px;
+      bottom: -1px;
+      height: 1px;
+      background: var(--ink);
+    }
+
+    .detail-imgbox {
+      position: absolute;
+      top: 110px;
+      left: 0;
+      width: calc(100% - 22px);
+      height: 470px;
+      background: #F0EAF0;
+      overflow: hidden;
+    }
+
+    .detail-layer {
+      position: absolute;
+      background-repeat: no-repeat;
+      opacity: 0;
+      transform: scale(1.03);
+      transition: opacity 0.45s ease, transform 0.9s var(--ease);
+      pointer-events: none;
+    }
+
+    .detail-layer.active {
+      opacity: 1;
+      transform: scale(1);
+    }
+
+    .detail-caption {
+      position: absolute;
+      top: 596px;
+      left: 0;
+      width: calc(100% - 22px);
+      font-size: 11px;
+      letter-spacing: 0.06em;
+      line-height: 20px;
+      color: var(--muted);
+    }
+
+    .detail-track {
+      position: absolute;
+      right: 0;
+      top: 80px;
+      width: 1px;
+      height: 520px;
+      background: rgba(50, 51, 63, 0.12);
+    }
+
+    .detail-thumb {
+      position: absolute;
+      left: -1px;
+      top: 0;
+      width: 3px;
+      height: 120px;
+      border-radius: 1.5px;
+      background: rgba(50, 51, 63, 0.45);
+      transition: transform 0.5s var(--ease);
+    }
+
+    /* Footer & Hint */
+    .footer {
+      position: absolute;
+      left: 53px;
+      top: 866px;
+      font-size: 10px;
+      letter-spacing: 0.225em;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+
+    .hint {
+      position: absolute;
+      left: 723px;
+      top: 866px;
+      font-size: 9.2px;
+      letter-spacing: 0.2em;
+      color: var(--muted);
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      white-space: nowrap;
+    }
+
+    .hint svg {
+      margin: 0 14px;
+      flex-shrink: 0;
+    }
+
+    /* Mobile flow container (hidden on desktop) */
+    .mobile-flow {
+      display: none;
+    }
+
+    /* Phone and small screens (<= 820 px) */
+    @media (max-width: 820px) {
+      body {
+        overflow-y: auto;
+        overflow-x: hidden;
+        height: auto;
+        min-height: 100%;
+      }
+
+      .nav {
+        position: absolute;
+        height: 52px;
+        font-size: 10.5px;
+        letter-spacing: 0.19em;
+      }
+
+      .nav-logo {
+        left: 18px;
+        top: 16px;
+        font-size: 19px;
+        letter-spacing: 0.5em;
+      }
+
+      .nav-links,
+      .nav-search {
+        display: none;
+      }
+
+      .nav-right {
+        right: 18px;
+        top: 20px;
+      }
+
+      .nav-menu-label {
+        margin-right: 14px;
+      }
+
+      .burger {
+        width: 22px;
+      }
+
+      .stage {
+        position: relative;
+        inset: auto;
+        width: 100%;
+        height: 64vh;
+        min-height: 430px;
+        overflow: hidden;
+      }
+
+      .frame {
+        left: 0;
+        top: 50%;
+      }
+
+      .left-index,
+      .footer,
+      .hint {
+        display: none;
+      }
+
+      .mobile-flow {
+        display: block;
+        position: relative;
+        z-index: 20;
+        padding: 8px 22px 40px;
+        width: 100%;
+      }
+
+      .mobile-flow .info {
+        position: static;
+        width: 100%;
+        transform: none !important;
+      }
+
+      .mobile-flow .info-title {
+        margin-top: 14px;
+        font-size: 26px;
+        line-height: 30px;
+        min-height: 60px;
+      }
+
+      .mobile-flow .info-rule {
+        margin-top: 18px;
+      }
+
+      .mobile-flow .info-desc {
+        margin-top: 18px;
+        width: 100%;
+        max-width: 100%;
+      }
+
+      .mobile-flow .info-specs {
+        margin-top: 24px;
+      }
+
+      .mobile-flow .spec-row {
+        white-space: normal;
+      }
+
+      .mobile-flow .btn-details {
+        margin-top: 26px;
+      }
+
+      .mobile-flow .pager {
+        position: static;
+        margin-top: 34px;
+        width: 100% !important;
+        transform: none !important;
+      }
+
+      .mobile-flow .detail-panel {
+        display: none;
+        position: static;
+        width: 100%;
+        height: auto;
+        margin-top: 34px;
+        opacity: 1;
+        transform: none;
+        pointer-events: auto;
+        transition: none;
+      }
+
+      body.detail .mobile-flow .detail-panel {
+        display: block;
+      }
+
+      .mobile-flow .detail-back {
+        position: static;
+        display: flex;
+        margin-left: auto;
+        margin-bottom: 24px;
+      }
+
+      .mobile-flow .detail-meta {
+        position: static;
+        width: 100%;
+        margin-bottom: 12px;
+      }
+
+      .mobile-flow .detail-tabs {
+        position: static;
+        width: 100%;
+        margin-bottom: 14px;
+      }
+
+      .mobile-flow .detail-imgbox {
+        position: static;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 4 / 5;
+      }
+
+      .mobile-flow .detail-caption {
+        position: static;
+        width: 100%;
+        margin-top: 14px;
+      }
+
+      .mobile-flow .detail-track {
+        display: none;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wall" aria-hidden="true"></div>
+
+  <nav class="nav" aria-label="Primary">
+    <a href="/" class="nav-logo">HINA</a>
+    <div class="nav-links">
+      <a href="/" class="active">CLOTHING</a>
+      <span>ACCESSORY</span>
+      <span>JOURNAL</span>
+      <span>ABOUT</span>
+    </div>
+    <div class="nav-right">
+      <span class="nav-search">SEARCH</span>
+      <span class="nav-menu-label">MENU</span>
+      <span class="burger" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+    </div>
+  </nav>
+
+  <main class="stage" id="stage">
+    <div class="frame" id="frame">
+      <svg class="rail-svg" id="railSvg" viewBox="0 0 1440 900" width="1440" height="900" aria-hidden="true">
+        <defs>
+          <linearGradient id="railGrad" gradientUnits="userSpaceOnUse" x1="333.24" y1="-0.05" x2="326.76" y2="10.05">
+            <stop offset="0%" stop-color="#FFFFFF" />
+            <stop offset="55%" stop-color="#F3F1F5" />
+            <stop offset="100%" stop-color="#C9C5D0" />
+          </linearGradient>
+        </defs>
+        <polygon id="railTube" fill="url(#railGrad)" />
+      </svg>
+
+      <div class="floor-shadow" id="floorShadow" aria-hidden="true"></div>
+      <div class="rail-garments" id="railGarments" aria-hidden="true"></div>
+
+      <div class="ui" id="ui">
+        <div class="left-index" id="leftIndex" aria-hidden="true">
+          <span id="indexCurrent">01</span>
+          <div class="index-track">
+            <div class="index-fill" id="indexFill"></div>
+          </div>
+          <span class="index-total">12</span>
+        </div>
+
+        <section class="info" id="infoCol" aria-live="polite">
+          <div class="info-counter reveal">
+            <span class="reveal-line swap" id="infoCounter">01 / 12</span>
+          </div>
+          <h1 class="info-title">
+            <span class="reveal"><span class="reveal-line swap" id="titleLine1">SMOCK</span></span>
+            <span class="reveal"><span class="reveal-line swap" id="titleLine2">DRESS</span></span>
+          </h1>
+          <div class="info-rule" id="infoRule"></div>
+          <p class="info-desc">
+            <span class="reveal"><span class="reveal-line swap" id="descLine1">Soft brushed cotton with hand</span></span>
+            <span class="reveal"><span class="reveal-line swap" id="descLine2">smocking. Made for play and naps.</span></span>
+          </p>
+          <div class="info-specs">
+            <div class="spec-row">
+              <span class="reveal"><span class="reveal-line"><span class="spec-label">MATERIAL</span><span class="spec-value swap" id="specMaterial">ORGANIC COTTON</span></span></span>
+            </div>
+            <div class="spec-row">
+              <span class="reveal"><span class="reveal-line"><span class="spec-label">COLOUR</span><span class="spec-value swap" id="specColour">PERIWINKLE / BLUSH / CLOUD</span></span></span>
+            </div>
+            <div class="spec-row">
+              <span class="reveal"><span class="reveal-line"><span class="spec-label">SIZE</span><span class="spec-value swap" id="specSize">2Y / 4Y / 6Y</span></span></span>
+            </div>
+          </div>
+          <button type="button" class="btn-details" id="btnDetails">
+            <span>VIEW DETAILS</span>
+            <svg width="10" height="10" viewBox="0 0 10 10" fill="none" aria-hidden="true">
+              <line x1="1.5" y1="8.5" x2="8.5" y2="1.5" stroke="currentColor" stroke-width="1" />
+              <polyline points="3,1.5 8.5,1.5 8.5,7" stroke="currentColor" stroke-width="1" />
+            </svg>
+          </button>
+        </section>
+
+        <div class="pager" id="pager">
+          <button type="button" class="pager-btn pager-btn--prev" id="btnPrev" aria-label="Previous garment">
+            <svg width="36" height="12" viewBox="0 0 36 12" fill="none" aria-hidden="true">
+              <line x1="35" y1="6" x2="1.5" y2="6" stroke="currentColor" stroke-width="1" />
+              <polyline points="6.5,1 1,6 6.5,11" stroke="currentColor" stroke-width="1" />
+            </svg>
+          </button>
+          <span class="pager-counter swap" id="pagerCounter">01 / 12</span>
+          <button type="button" class="pager-btn pager-btn--next" id="btnNext" aria-label="Next garment">
+            <svg width="36" height="12" viewBox="0 0 36 12" fill="none" aria-hidden="true">
+              <line x1="1" y1="6" x2="34.5" y2="6" stroke="currentColor" stroke-width="1" />
+              <polyline points="29.5,1 35,6 29.5,11" stroke="currentColor" stroke-width="1" />
+            </svg>
+          </button>
+        </div>
+
+        <aside class="detail-panel" id="detailPanel" aria-label="Garment details">
+          <button type="button" class="detail-back" id="btnBack">
+            <span>BACK TO COLLECTION</span>
+            <svg width="9" height="9" viewBox="0 0 9 9" fill="none" aria-hidden="true">
+              <line x1="1" y1="1" x2="8" y2="8" stroke="currentColor" stroke-width="1" />
+              <line x1="8" y1="1" x2="1" y2="8" stroke="currentColor" stroke-width="1" />
+            </svg>
+          </button>
+          <div class="detail-meta">
+            <span id="detailTabName">ON HANGER</span>
+            <span id="detailTabCount">01 / 03</span>
+          </div>
+          <div class="detail-tabs" role="tablist">
+            <button type="button" class="detail-tab active" role="tab" aria-selected="true" data-tab="0">01 / ON HANGER</button>
+            <button type="button" class="detail-tab" role="tab" aria-selected="false" data-tab="1">02 / FABRIC</button>
+            <button type="button" class="detail-tab" role="tab" aria-selected="false" data-tab="2">03 / DETAIL</button>
+          </div>
+          <div class="detail-imgbox" id="detailImgBox">
+            <div class="detail-layer active" id="layer0"></div>
+            <div class="detail-layer" id="layer1"></div>
+            <div class="detail-layer" id="layer2"></div>
+          </div>
+          <p class="detail-caption" id="detailCaption">Hung on a little wooden hanger.</p>
+          <div class="detail-track" aria-hidden="true">
+            <div class="detail-thumb" id="detailThumb"></div>
+          </div>
+        </aside>
+
+        <div class="footer" id="footer">HINA · LITTLE WARDROBE | 07</div>
+        <div class="hint" id="hint">
+          <span>CLICK TO PEEK</span>
+          <svg width="20" height="10" viewBox="0 0 20 10" fill="none" aria-hidden="true">
+            <line x1="1" y1="5" x2="19" y2="5" stroke="currentColor" stroke-width="1" />
+            <polyline points="4.5,1.5 1,5 4.5,8.5" stroke="currentColor" stroke-width="1" />
+            <polyline points="15.5,1.5 19,5 15.5,8.5" stroke="currentColor" stroke-width="1" />
+          </svg>
+          <span>CLICK AGAIN TO FOLLOW</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="mobile-flow" id="mobileFlow"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      function proxyUrl(rawUrl, w) {
+        return 'https://images.higgs.ai/?default=1&output=webp&url=' + encodeURIComponent(rawUrl) + '&w=' + w + '&q=85';
+      }
+
+      var GARMENT_SHEET = proxyUrl('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261113_121624_09fa35c4-680e-46a5-b6a9-8acd429bce67.png', 3312);
+      var SMOCK_SHEET = proxyUrl('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261113_121448_68442996-20c3-4f65-8f3d-56d2b6df8152.png', 2048);
+      var FABRIC_SHEET = proxyUrl('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261113_132947_dc18692c-66e4-447b-a11e-167b3bcadefb.png', 3312);
+      var DETAIL_SHEET = proxyUrl('https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261113_132948_27322be0-e8d1-436a-a229-09ef6371cb98.png', 3312);
+
+      var PIECES = [
+        { x: 120, y: 54, w: 560, h: 742, hookX: 404, t1: 'SMOCK', t2: 'DRESS', d1: 'Soft brushed cotton with hand', d2: 'smocking. Made for play and naps.', mat: 'ORGANIC COTTON', col: 'PERIWINKLE / BLUSH / CLOUD', size: '2Y / 4Y / 6Y' },
+        { x: 982, y: 56, w: 508, h: 708, hookX: 1244, t1: 'MUSLIN', t2: 'DRESS', d1: 'Airy double gauze with little', d2: 'flutter sleeves for warm days.', mat: 'COTTON MUSLIN', col: 'CLOUD WHITE', size: '2Y / 4Y / 6Y' },
+        { x: 1792, y: 62, w: 558, h: 588, hookX: 2067, t1: 'POINTELLE', t2: 'CARDIGAN', d1: 'Fine pointelle knit with wooden', d2: 'buttons. Light and easy to layer.', mat: 'COTTON KNIT', col: 'BLUSH', size: '1Y / 2Y / 4Y' },
+        { x: 2638, y: 54, w: 514, h: 726, hookX: 2893, t1: 'DENIM', t2: 'DUNGAREE', d1: 'Washed soft denim with a full', d2: 'skirt and adjustable straps.', mat: 'COTTON DENIM', col: 'PERIWINKLE WASH', size: '2Y / 4Y / 6Y' },
+        { x: 110, y: 865, w: 596, h: 652, hookX: 406, t1: 'RUFFLE', t2: 'BLOUSE', d1: 'Crinkled cotton with a wide', d2: 'ruffle collar and puff sleeves.', mat: 'COTTON CRINKLE', col: 'LILAC GREY', size: '2Y / 4Y / 6Y' },
+        { x: 938, y: 869, w: 610, h: 650, hookX: 1234, t1: 'BRODERIE', t2: 'SMOCK', d1: 'Broderie anglaise with frilled', d2: 'shoulders and a roomy cut.', mat: 'COTTON BRODERIE', col: 'CLOUD WHITE', size: '2Y / 4Y / 6Y' },
+        { x: 1844, y: 855, w: 456, h: 718, hookX: 2067, t1: 'LINEN', t2: 'PINAFORE', d1: 'Washed linen with button straps', d2: 'and two deep patch pockets.', mat: 'LINEN 100%', col: 'BLUSH', size: '2Y / 4Y / 6Y' },
+        { x: 2614, y: 861, w: 570, h: 630, hookX: 2895, t1: 'SOFT KNIT', t2: 'JUMPER', d1: 'Open-stitch cotton knit with a', d2: 'gentle, easy round neck.', mat: 'COTTON KNIT', col: 'PERIWINKLE', size: '1Y / 2Y / 4Y' },
+        { x: 112, y: 1661, w: 592, h: 712, hookX: 407, t1: 'FRILL', t2: 'DRESS', d1: 'Pintucked cotton with frilled', d2: 'shoulders and elastic cuffs.', mat: 'ORGANIC COTTON', col: 'CLOUD WHITE', size: '2Y / 4Y / 6Y' },
+        { x: 996, y: 1661, w: 492, h: 716, hookX: 1237, t1: 'POCKET', t2: 'PINAFORE', d1: 'Soft twill with frilled straps', d2: 'and pockets for small treasures.', mat: 'COTTON TWILL', col: 'LILAC GREY', size: '2Y / 4Y / 6Y' },
+        { x: 1832, y: 1663, w: 478, h: 714, hookX: 2067, t1: 'GINGHAM', t2: 'DRESS', d1: 'Smocked gingham with short', d2: 'puff sleeves for sunny days.', mat: 'COTTON GINGHAM', col: 'BLUSH / CREAM', size: '2Y / 4Y / 6Y' },
+        { x: 2682, y: 1673, w: 434, h: 630, hookX: 2894, t1: 'QUILTED', t2: 'VEST', d1: 'Lightly quilted with wooden', d2: 'buttons. Warm, never bulky.', mat: 'COTTON QUILT', col: 'PALE PERIWINKLE', size: '1Y / 2Y / 4Y' }
+      ];
+
+      var FABRIC_COLS = [[0, 805], [836, 1638], [1668, 2476], [2506, 3311]];
+      var FABRIC_ROWS = [[0, 803], [834, 1633], [1664, 2479]];
+      var DETAIL_COLS = [[0, 811], [842, 1640], [1671, 2470], [2501, 3311]];
+      var DETAIL_ROWS = [[0, 804], [835, 1635], [1668, 2479]];
+
+      var HOOK_X = [352, 440, 505, 565, 620, 670, 716, 758, 796, 831, 863, 893];
+      var SCALE_TABLE = [
+        [352, 0.94],
+        [435, 0.905],
+        [545, 0.83],
+        [670, 0.70],
+        [778, 0.57],
+        [878, 0.445],
+        [958, 0.33],
+        [1045, 0.19]
+      ];
+
+      var TAB_NAMES = ['ON HANGER', 'FABRIC', 'DETAIL'];
+      var TAB_CAPTIONS = [
+        'Hung on a little wooden hanger.',
+        'Soft to the touch, washed for comfort.',
+        'Small touches, sewn to last.'
+      ];
+
+      var stageEl = document.getElementById('stage');
+      var frameEl = document.getElementById('frame');
+      var railTube = document.getElementById('railTube');
+      var floorShadow = document.getElementById('floorShadow');
+      var railGarments = document.getElementById('railGarments');
+      var uiEl = document.getElementById('ui');
+      var mobileFlow = document.getElementById('mobileFlow');
+      var leftIndex = document.getElementById('leftIndex');
+      var indexCurrent = document.getElementById('indexCurrent');
+      var indexFill = document.getElementById('indexFill');
+      var infoCol = document.getElementById('infoCol');
+      var infoCounter = document.getElementById('infoCounter');
+      var titleLine1 = document.getElementById('titleLine1');
+      var titleLine2 = document.getElementById('titleLine2');
+      var infoRule = document.getElementById('infoRule');
+      var descLine1 = document.getElementById('descLine1');
+      var descLine2 = document.getElementById('descLine2');
+      var specMaterial = document.getElementById('specMaterial');
+      var specColour = document.getElementById('specColour');
+      var specSize = document.getElementById('specSize');
+      var btnDetails = document.getElementById('btnDetails');
+      var pagerEl = document.getElementById('pager');
+      var btnPrev = document.getElementById('btnPrev');
+      var btnNext = document.getElementById('btnNext');
+      var pagerCounter = document.getElementById('pagerCounter');
+      var detailPanel = document.getElementById('detailPanel');
+      var btnBack = document.getElementById('btnBack');
+      var detailTabName = document.getElementById('detailTabName');
+      var detailTabCount = document.getElementById('detailTabCount');
+      var detailTabs = Array.prototype.slice.call(document.querySelectorAll('.detail-tab'));
+      var detailImgBox = document.getElementById('detailImgBox');
+      var layers = [
+        document.getElementById('layer0'),
+        document.getElementById('layer1'),
+        document.getElementById('layer2')
+      ];
+      var detailCaption = document.getElementById('detailCaption');
+      var detailThumb = document.getElementById('detailThumb');
+      var footerEl = document.getElementById('footer');
+      var hintEl = document.getElementById('hint');
+      var navEl = document.querySelector('.nav');
+
+      var swapEls = [
+        infoCounter, titleLine1, titleLine2, descLine1, descLine2,
+        specMaterial, specColour, specSize, pagerCounter
+      ];
+
+      // Preload all 4 sheets immediately
+      [GARMENT_SHEET, SMOCK_SHEET, FABRIC_SHEET, DETAIL_SHEET].forEach(function (src) {
+        var img = new Image();
+        img.src = src;
+      });
+
+      function railY(x) {
+        return 5 + 0.641 * (x - 330);
+      }
+
+      // Draw tapered SVG rail tube from x=250 to x=1062 (bottom-right at 1065)
+      (function buildRailTube() {
+        var yL = railY(250);
+        var yR = railY(1062);
+        var pts = [
+          '250,' + (yL - 9).toFixed(2),
+          '1062,' + (yR - 2.6).toFixed(2),
+          '1065,' + (yR + 2.8).toFixed(2),
+          '250,' + (yL + 9).toFixed(2)
+        ].join(' ');
+        railTube.setAttribute('points', pts);
+      })();
+
+      function hookXForSlot(slot) {
+        if (slot < 0) return 352 + slot * 120;
+        if (slot >= 11) return HOOK_X[11];
+        var i = Math.floor(slot);
+        var f = slot - i;
+        return HOOK_X[i] + (HOOK_X[i + 1] - HOOK_X[i]) * f;
+      }
+
+      function scaleAtX(x) {
+        if (x <= SCALE_TABLE[0][0]) return SCALE_TABLE[0][1];
+        for (var i = 0; i < SCALE_TABLE.length - 1; i++) {
+          var x0 = SCALE_TABLE[i][0], s0 = SCALE_TABLE[i][1];
+          var x1 = SCALE_TABLE[i + 1][0], s1 = SCALE_TABLE[i + 1][1];
+          if (x <= x1) {
+            return s0 + ((x - x0) / (x1 - x0)) * (s1 - s0);
+          }
+        }
+        return SCALE_TABLE[SCALE_TABLE.length - 1][1];
+      }
+
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function reducedMotion() {
+        return matchMedia('(prefers-reduced-motion: reduce)').matches;
+      }
+
+      function hasHoverPointer() {
+        return matchMedia('(hover: hover) and (pointer: fine)').matches;
+      }
+
+      // Create the 12 garment DOM elements
+      var garmentEls = PIECES.map(function (p) {
+        var el = document.createElement('div');
+        el.className = 'garment';
+        el.style.width = p.w + 'px';
+        el.style.height = p.h + 'px';
+        el.style.backgroundImage = 'url("' + GARMENT_SHEET + '")';
+        el.style.backgroundPosition = (-p.x) + 'px ' + (-p.y) + 'px';
+        el.style.transformOrigin = (p.hookX - p.x) + 'px 0px';
+        railGarments.appendChild(el);
+        return el;
+      });
+
+      // State
+      var cur = 0;
+      var hoveredSlot = -1;
+      var detailOpen = false;
+      var activeTab = 0;
+      var frameScale = 1;
+      var isMobileLayout = false;
+      var exitingTimers = new Map();
+      var detailAnimTimer = null;
+      var textTimer = null;
+      var followTimers = [];
+      var lastStepTime = 0;
+      var wheelAcc = 0;
+      var suppressClickUntil = 0;
+
+      function clearFollowTimers() {
+        for (var i = 0; i < followTimers.length; i++) {
+          clearTimeout(followTimers[i]);
+        }
+        followTimers.length = 0;
+      }
+
+      function computeTransform(p, X, S, dx, dy, rot) {
+        var tx = X - (p.hookX - p.x) + dx;
+        var ty = railY(X) - 9 * S + dy;
+        var str = 'translate(' + tx.toFixed(2) + 'px, ' + ty.toFixed(2) + 'px)';
+        if (rot !== 0) str += ' rotate(' + rot + 'deg)';
+        str += ' scale(' + S.toFixed(5) + ')';
+        return str;
+      }
+
+      function layoutGarments() {
+        var frontPiece = PIECES[cur];
+        floorShadow.style.top = (railY(352) + frontPiece.h * 0.93 - 26).toFixed(2) + 'px';
+
+        for (var i = 0; i < 12; i++) {
+          if (exitingTimers.has(i)) continue;
+          var el = garmentEls[i];
+          var p = PIECES[i];
+          var slot = (i - cur + 12) % 12;
+          var X = hookXForSlot(slot);
+          var S = slot === 0 ? 0.93 : scaleAtX(X);
+          var dx = 0, dy = 0, rot = 0;
+          var opacity = 1;
+          var filter = 'none';
+
+          if (detailOpen && slot > 0) {
+            X = 352 + (X - 352) * 0.36;
+            S = scaleAtX(X);
+            opacity = 0.62;
+            filter = 'blur(7px) saturate(.55) brightness(1.04)';
+          } else if (!detailOpen && hoveredSlot >= 1) {
+            if (slot === hoveredSlot) {
+              dx = 38 * S;
+              dy = 6;
+              rot = -6;
+              S = S * 1.035;
+            } else if (slot > hoveredSlot) {
+              dx = 18 * S;
+            }
+          }
+
+          el.style.zIndex = String(100 - slot);
+          el.style.transform = computeTransform(p, X, S, dx, dy, rot);
+          el.style.opacity = String(opacity);
+          el.style.filter = filter;
+        }
+      }
+
+      function updateText() {
+        var p = PIECES[cur];
+        var counterStr = pad2(cur + 1) + ' / 12';
+        indexCurrent.textContent = pad2(cur + 1);
+        indexFill.style.transform = 'scaleY(' + ((cur + 1) / 12).toFixed(6) + ')';
+
+        if (reducedMotion()) {
+          infoCounter.textContent = counterStr;
+          pagerCounter.textContent = counterStr;
+          titleLine1.textContent = p.t1;
+          titleLine2.textContent = p.t2;
+          descLine1.textContent = p.d1;
+          descLine2.textContent = p.d2;
+          specMaterial.textContent = p.mat;
+          specColour.textContent = p.col;
+          specSize.textContent = p.size;
+          return;
+        }
+
+        if (textTimer) clearTimeout(textTimer);
+        for (var i = 0; i < swapEls.length; i++) {
+          swapEls[i].classList.add('out');
+        }
+        var targetIndex = cur;
+        textTimer = setTimeout(function () {
+          var tp = PIECES[targetIndex];
+          var tc = pad2(targetIndex + 1) + ' / 12';
+          infoCounter.textContent = tc;
+          pagerCounter.textContent = tc;
+          titleLine1.textContent = tp.t1;
+          titleLine2.textContent = tp.t2;
+          descLine1.textContent = tp.d1;
+          descLine2.textContent = tp.d2;
+          specMaterial.textContent = tp.mat;
+          specColour.textContent = tp.col;
+          specSize.textContent = tp.size;
+          for (var j = 0; j < swapEls.length; j++) {
+            swapEls[j].classList.remove('out');
+          }
+          textTimer = null;
+        }, 140);
+      }
+
+      function stepNext(bypassThrottle) {
+        var now = performance.now();
+        if (!bypassThrottle && now - lastStepTime < 95) return false;
+        lastStepTime = now;
+        hoveredSlot = -1;
+
+        var oldFront = cur;
+        cur = (cur + 1) % 12;
+
+        if (reducedMotion()) {
+          exitingTimers.forEach(function (t) { clearTimeout(t); });
+          exitingTimers.clear();
+          layoutGarments();
+          updateText();
+          if (detailOpen) recomputeDetailCrops();
+          return true;
+        }
+
+        // Cancel any previous exit timer on oldFront if any
+        if (exitingTimers.has(oldFront)) {
+          clearTimeout(exitingTimers.get(oldFront));
+          exitingTimers.delete(oldFront);
+        }
+
+        // Move oldFront to slot -1.3 and fade out
+        var exitEl = garmentEls[oldFront];
+        var exitPiece = PIECES[oldFront];
+        var exitX = hookXForSlot(-1.3);
+        var exitS = scaleAtX(exitX);
+        exitEl.style.zIndex = '101';
+        exitEl.style.transform = computeTransform(exitPiece, exitX, exitS, 0, 0, 0);
+        exitEl.style.opacity = '0';
+        exitEl.style.filter = 'none';
+
+        var timerId = setTimeout(function () {
+          exitingTimers.delete(oldFront);
+          var slotNow = (oldFront - cur + 12) % 12;
+          var targetX = hookXForSlot(slotNow);
+          var targetS = slotNow === 0 ? 0.93 : scaleAtX(targetX);
+          var targetOpacity = (detailOpen && slotNow > 0) ? 0.62 : 1;
+          var targetFilter = (detailOpen && slotNow > 0) ? 'blur(7px) saturate(.55) brightness(1.04)' : 'none';
+          if (detailOpen && slotNow > 0) {
+            targetX = 352 + (targetX - 352) * 0.36;
+            targetS = scaleAtX(targetX);
+          }
+
+          exitEl.style.transition = 'none';
+          exitEl.style.zIndex = String(100 - slotNow);
+          exitEl.style.transform = computeTransform(exitPiece, targetX, targetS, 0, 0, 0);
+          exitEl.style.opacity = '0';
+          exitEl.style.filter = targetFilter;
+          void exitEl.offsetWidth;
+          exitEl.style.transition = '';
+          requestAnimationFrame(function () {
+            exitEl.style.opacity = String(targetOpacity);
+          });
+        }, 360);
+
+        exitingTimers.set(oldFront, timerId);
+
+        layoutGarments();
+        updateText();
+        if (detailOpen) recomputeDetailCrops();
+        return true;
+      }
+
+      function stepPrev(bypassThrottle) {
+        var now = performance.now();
+        if (!bypassThrottle && now - lastStepTime < 95) return false;
+        lastStepTime = now;
+        hoveredSlot = -1;
+
+        var incoming = (cur - 1 + 12) % 12;
+
+        if (exitingTimers.has(incoming)) {
+          clearTimeout(exitingTimers.get(incoming));
+          exitingTimers.delete(incoming);
+        }
+
+        if (reducedMotion()) {
+          cur = incoming;
+          layoutGarments();
+          updateText();
+          if (detailOpen) recomputeDetailCrops();
+          return true;
+        }
+
+        // Jump piece in last slot invisibly to -1.3 above everything
+        var inEl = garmentEls[incoming];
+        var inPiece = PIECES[incoming];
+        var startX = hookXForSlot(-1.3);
+        var startS = scaleAtX(startX);
+
+        inEl.style.transition = 'none';
+        inEl.style.zIndex = '102';
+        inEl.style.transform = computeTransform(inPiece, startX, startS, 0, 0, 0);
+        inEl.style.opacity = '0';
+        inEl.style.filter = 'none';
+        void inEl.offsetWidth;
+
+        cur = incoming;
+
+        requestAnimationFrame(function () {
+          inEl.style.transition = '';
+          layoutGarments();
+        });
+
+        updateText();
+        if (detailOpen) recomputeDetailCrops();
+        return true;
+      }
+
+      // Mathematical hit-testing in frame coordinates
+      function hitTest(clientX, clientY) {
+        var rect = frameEl.getBoundingClientRect();
+        var fx = (clientX - rect.left) / frameScale;
+        var fy = (clientY - rect.top) / frameScale;
+
+        function pieceSpan(slot) {
+          var idx = (cur + slot) % 12;
+          var p = PIECES[idx];
+          var X = hookXForSlot(slot);
+          var S = slot === 0 ? 0.93 : scaleAtX(X);
+          var left = X - (p.hookX - p.x) * S;
+          var right = X + (p.x + p.w - p.hookX) * S;
+          var top = railY(X) - 9 * S;
+          var bottom = top + p.h * S;
+          return { idx: idx, slot: slot, left: left, right: right, top: top, bottom: bottom };
+        }
+
+        var front = pieceSpan(0);
+        if (fx >= front.left + 30 && fx <= front.right - 20 && fy >= front.top + 60 && fy <= front.bottom) {
+          return { type: 'front', index: front.idx, slot: 0 };
+        }
+
+        if (detailOpen) return null;
+
+        for (var s = 1; s < 12; s++) {
+          var span = pieceSpan(s);
+          if (span.right - 6 >= fx) {
+            if (fy >= span.top + 40 && fy <= span.bottom - 10 && fx > front.right - 20) {
+              return { type: 'rail', index: span.idx, slot: s };
+            }
+            return null;
+          }
+        }
+        return null;
+      }
+
+      function triggerDetailSlowerTransitions() {
+        if (reducedMotion()) return;
+        if (detailAnimTimer) clearTimeout(detailAnimTimer);
+        document.body.classList.add('detail-anim');
+        detailAnimTimer = setTimeout(function () {
+          document.body.classList.remove('detail-anim');
+          detailAnimTimer = null;
+        }, 760);
+      }
+
+      function setDetailTab(tabIdx) {
+        activeTab = tabIdx;
+        detailTabName.textContent = TAB_NAMES[tabIdx];
+        detailTabCount.textContent = pad2(tabIdx + 1) + ' / 03';
+        detailCaption.textContent = TAB_CAPTIONS[tabIdx];
+        detailThumb.style.transform = 'translateY(' + (tabIdx * 200) + 'px)';
+
+        for (var i = 0; i < 3; i++) {
+          var isAct = i === tabIdx;
+          detailTabs[i].classList.toggle('active', isAct);
+          detailTabs[i].setAttribute('aria-selected', isAct ? 'true' : 'false');
+          layers[i].classList.toggle('active', isAct);
+        }
+      }
+
+      function recomputeDetailCrops() {
+        var boxW = detailImgBox.offsetWidth;
+        var boxH = detailImgBox.offsetHeight;
+        if (!boxW || !boxH) return;
+
+        var p = PIECES[cur];
+
+        // Tab 0: On hanger
+        var l0 = layers[0];
+        if (cur === 0) {
+          var s0 = boxW / 990;
+          var h0 = 990 * s0;
+          l0.style.width = boxW.toFixed(2) + 'px';
+          l0.style.height = h0.toFixed(2) + 'px';
+          l0.style.left = '0px';
+          l0.style.top = ((boxH - h0) / 2).toFixed(2) + 'px';
+          l0.style.backgroundImage = 'url("' + SMOCK_SHEET + '")';
+          l0.style.backgroundSize = (2048 * s0).toFixed(2) + 'px ' + (2048 * s0).toFixed(2) + 'px';
+          l0.style.backgroundPosition = '0px 0px';
+        } else {
+          var sc = Math.min((boxW * 0.9) / p.w, (boxH * 0.88) / p.h);
+          var lw = p.w * sc;
+          var lh = p.h * sc;
+          l0.style.width = lw.toFixed(2) + 'px';
+          l0.style.height = lh.toFixed(2) + 'px';
+          l0.style.left = ((boxW - lw) / 2).toFixed(2) + 'px';
+          l0.style.top = ((boxH - lh) / 2).toFixed(2) + 'px';
+          l0.style.backgroundImage = 'url("' + GARMENT_SHEET + '")';
+          l0.style.backgroundSize = (3312 * sc).toFixed(2) + 'px ' + (2480 * sc).toFixed(2) + 'px';
+          l0.style.backgroundPosition = (-p.x * sc).toFixed(2) + 'px ' + (-p.y * sc).toFixed(2) + 'px';
+        }
+
+        // Tab 1 (Fabric) & Tab 2 (Detail)
+        function applyCellCrop(layerEl, sheetUrl, sheetW, sheetH, cx, cy, cw, ch) {
+          var s = Math.max(boxW / cw, boxH / ch);
+          var bgX = boxW / 2 - (cx + cw / 2) * s;
+          var bgY = boxH / 2 - (cy + ch / 2) * s;
+          layerEl.style.left = '0px';
+          layerEl.style.top = '0px';
+          layerEl.style.width = boxW + 'px';
+          layerEl.style.height = boxH + 'px';
+          layerEl.style.backgroundImage = 'url("' + sheetUrl + '")';
+          layerEl.style.backgroundSize = (sheetW * s).toFixed(2) + 'px ' + (sheetH * s).toFixed(2) + 'px';
+          layerEl.style.backgroundPosition = bgX.toFixed(2) + 'px ' + bgY.toFixed(2) + 'px';
+        }
+
+        if (cur === 0) {
+          var smockScale = Math.max(boxW, boxH) / 995;
+          function applySmockCell(layerEl, cx, cy) {
+            var bgX = boxW / 2 - (cx + 995 / 2) * smockScale;
+            var bgY = boxH / 2 - (cy + 995 / 2) * smockScale;
+            layerEl.style.left = '0px';
+            layerEl.style.top = '0px';
+            layerEl.style.width = boxW + 'px';
+            layerEl.style.height = boxH + 'px';
+            layerEl.style.backgroundImage = 'url("' + SMOCK_SHEET + '")';
+            layerEl.style.backgroundSize = (2048 * smockScale).toFixed(2) + 'px ' + (2048 * smockScale).toFixed(2) + 'px';
+            layerEl.style.backgroundPosition = bgX.toFixed(2) + 'px ' + bgY.toFixed(2) + 'px';
+          }
+          // Bottom-left: fabric weave (0, 1041) inset 6px
+          applySmockCell(layers[1], 6, 1047);
+          // Top-right: smocking detail (1041, 0) inset 6px
+          applySmockCell(layers[2], 1047, 6);
+        } else {
+          var col = cur % 4;
+          var row = Math.floor(cur / 4);
+          var fCx = FABRIC_COLS[col][0] + 6;
+          var fCy = FABRIC_ROWS[row][0] + 6;
+          var fCw = FABRIC_COLS[col][1] - 6 - fCx;
+          var fCh = FABRIC_ROWS[row][1] - 6 - fCy;
+          applyCellCrop(layers[1], FABRIC_SHEET, 3312, 2480, fCx, fCy, fCw, fCh);
+
+          var dCx = DETAIL_COLS[col][0] + 6;
+          var dCy = DETAIL_ROWS[row][0] + 6;
+          var dCw = DETAIL_COLS[col][1] - 6 - dCx;
+          var dCh = DETAIL_ROWS[row][1] - 6 - dCy;
+          applyCellCrop(layers[2], DETAIL_SHEET, 3312, 2480, dCx, dCy, dCw, dCh);
+        }
+      }
+
+      function openDetail() {
+        if (detailOpen) return;
+        clearFollowTimers();
+        hoveredSlot = -1;
+        detailOpen = true;
+        setDetailTab(0);
+        triggerDetailSlowerTransitions();
+        document.body.classList.add('detail');
+        layoutGarments();
+        recomputeDetailCrops();
+        if (isMobileLayout) {
+          requestAnimationFrame(function () {
+            recomputeDetailCrops();
+            detailPanel.scrollIntoView({
+              behavior: reducedMotion() ? 'auto' : 'smooth',
+              block: 'start'
+            });
+          });
+        }
+      }
+
+      function closeDetail() {
+        if (!detailOpen) return;
+        detailOpen = false;
+        hoveredSlot = -1;
+        triggerDetailSlowerTransitions();
+        document.body.classList.remove('detail');
+        layoutGarments();
+      }
+
+      function clickToFollow(slotCount) {
+        if (detailOpen || slotCount < 1) return;
+        clearFollowTimers();
+        hoveredSlot = slotCount;
+        layoutGarments();
+
+        for (var k = 0; k < slotCount; k++) {
+          (function (stepIdx) {
+            var id = setTimeout(function () {
+              stepNext(true);
+            }, 260 + stepIdx * 120);
+            followTimers.push(id);
+          })(k);
+        }
+      }
+
+      // Responsive scaling and mobile reparenting
+      function updateLayout() {
+        var vw = window.innerWidth;
+        var vh = window.innerHeight;
+        var ns = Math.max(0.62, Math.min(1, vw / 1440));
+        document.documentElement.style.setProperty('--ns', ns.toFixed(5));
+
+        var mobile = vw <= 820;
+        if (mobile !== isMobileLayout) {
+          isMobileLayout = mobile;
+          if (mobile) {
+            mobileFlow.appendChild(infoCol);
+            mobileFlow.appendChild(pagerEl);
+            mobileFlow.appendChild(detailPanel);
+          } else {
+            uiEl.insertBefore(infoCol, footerEl);
+            uiEl.insertBefore(pagerEl, footerEl);
+            uiEl.insertBefore(detailPanel, footerEl);
+          }
+        }
+
+        if (mobile) {
+          var stageHeight = stageEl.clientHeight || Math.max(430, vh * 0.64);
+          frameScale = stageHeight / 780;
+          var x = Math.min(0, Math.max(vw - 1100 * frameScale, (vw - 760 * frameScale) / 2 - 40 * frameScale));
+          var y = -stageHeight / 2 - 20 * frameScale;
+          frameEl.style.transform = 'translate(' + x.toFixed(2) + 'px, ' + y.toFixed(2) + 'px) scale(' + frameScale.toFixed(5) + ')';
+        } else {
+          frameScale = Math.min(Math.max(vw / 1440, vh / 900), vh / 870, vw / 1380);
+          var tx = -720 * frameScale;
+          var ty = -450 * frameScale;
+          frameEl.style.transform = 'translate(' + tx.toFixed(2) + 'px, ' + ty.toFixed(2) + 'px) scale(' + frameScale.toFixed(5) + ')';
+        }
+
+        if (detailOpen) {
+          recomputeDetailCrops();
+        }
+      }
+
+      // Event bindings
+      window.addEventListener('resize', updateLayout);
+
+      // Wheel browsing (desktop only)
+      window.addEventListener('wheel', function (e) {
+        if (isMobileLayout) return;
+        e.preventDefault();
+        clearFollowTimers();
+        wheelAcc += e.deltaY + e.deltaX;
+        if (Math.abs(wheelAcc) >= 40) {
+          var dir = wheelAcc > 0 ? 1 : -1;
+          var stepped = dir > 0 ? stepNext(false) : stepPrev(false);
+          if (stepped) {
+            wheelAcc = 0;
+          } else {
+            wheelAcc = dir * 40;
+          }
+        }
+      }, { passive: false });
+
+      // Keyboard navigation
+      window.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          clearFollowTimers();
+          stepNext(false);
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          clearFollowTimers();
+          stepPrev(false);
+        } else if (e.key === 'Escape' && detailOpen) {
+          e.preventDefault();
+          closeDetail();
+        }
+      });
+
+      // Mouse hover & click on stage
+      stageEl.addEventListener('mousemove', function (e) {
+        if (!hasHoverPointer() || isMobileLayout) return;
+        var hit = hitTest(e.clientX, e.clientY);
+        stageEl.style.cursor = hit ? 'pointer' : '';
+        if (detailOpen) {
+          if (hoveredSlot !== -1) {
+            hoveredSlot = -1;
+            layoutGarments();
+          }
+          return;
+        }
+        var nextHover = (hit && hit.type === 'rail') ? hit.slot : -1;
+        if (nextHover !== hoveredSlot) {
+          hoveredSlot = nextHover;
+          layoutGarments();
+        }
+      });
+
+      stageEl.addEventListener('mouseleave', function () {
+        stageEl.style.cursor = '';
+        if (hoveredSlot !== -1) {
+          hoveredSlot = -1;
+          layoutGarments();
+        }
+      });
+
+      stageEl.addEventListener('click', function (e) {
+        if (Date.now() < suppressClickUntil) return;
+        if (e.target && e.target.closest && e.target.closest('button, a')) return;
+        var hit = hitTest(e.clientX, e.clientY);
+        if (!hit) return;
+        if (hit.type === 'front') {
+          if (detailOpen) closeDetail();
+          else openDetail();
+        } else if (hit.type === 'rail' && !detailOpen) {
+          clickToFollow(hit.slot);
+        }
+      });
+
+      // Touch swipe & tap on stage
+      var touchStartX = 0;
+      var touchStartY = 0;
+      var touchActive = false;
+
+      stageEl.addEventListener('touchstart', function (e) {
+        if (!e.touches || e.touches.length !== 1) return;
+        if (e.target && e.target.closest && e.target.closest('button, a')) return;
+        touchActive = true;
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }, { passive: true });
+
+      stageEl.addEventListener('touchmove', function (e) {
+        if (!touchActive || !e.touches || e.touches.length !== 1) return;
+        var dx = e.touches[0].clientX - touchStartX;
+        var dy = e.touches[0].clientY - touchStartY;
+        if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy)) {
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      stageEl.addEventListener('touchend', function (e) {
+        if (!touchActive || !e.changedTouches || !e.changedTouches.length) return;
+        touchActive = false;
+        var t = e.changedTouches[0];
+        var dx = t.clientX - touchStartX;
+        var dy = t.clientY - touchStartY;
+        suppressClickUntil = Date.now() + 450;
+
+        if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy)) {
+          if (dx < 0) stepNext(true);
+          else stepPrev(true);
+          return;
+        }
+
+        if (Math.abs(dx) < 12 && Math.abs(dy) < 12) {
+          var hit = hitTest(t.clientX, t.clientY);
+          if (!hit) return;
+          if (hit.type === 'front') {
+            if (detailOpen) closeDetail();
+            else openDetail();
+          } else if (hit.type === 'rail' && !detailOpen) {
+            clickToFollow(hit.slot);
+          }
+        }
+      }, { passive: true });
+
+      // Buttons & tabs
+      btnPrev.addEventListener('click', function () {
+        clearFollowTimers();
+        stepPrev(false);
+      });
+
+      btnNext.addEventListener('click', function () {
+        clearFollowTimers();
+        stepNext(false);
+      });
+
+      btnDetails.addEventListener('click', function () {
+        if (detailOpen) closeDetail();
+        else openDetail();
+      });
+
+      btnBack.addEventListener('click', closeDetail);
+
+      for (var t = 0; t < detailTabs.length; t++) {
+        (function (tabIndex) {
+          detailTabs[tabIndex].addEventListener('click', function () {
+            setDetailTab(tabIndex);
+          });
+        })(t);
+      }
+
+      // Opening animation timeline
+      function runOpeningAnimation() {
+        var isPre = document.documentElement.classList.contains('pre');
+        document.documentElement.classList.remove('pre');
+        if (!isPre || reducedMotion() || typeof Element.prototype.animate !== 'function') {
+          return;
+        }
+
+        var ease = 'cubic-bezier(.2, .75, .2, 1)';
+
+        railTube.parentElement.animate(
+          [
+            { opacity: 0, clipPath: 'inset(0 100% 0 0)' },
+            { opacity: 1, clipPath: 'inset(0 0% 0 0)' }
+          ],
+          { duration: 1000, delay: 100, fill: 'backwards', easing: ease }
+        );
+
+        navEl.animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          { duration: 900, delay: 200, fill: 'backwards', easing: ease }
+        );
+
+        floorShadow.animate(
+          [{ opacity: 0 }, { opacity: 1 }],
+          { duration: 900, delay: 250, fill: 'backwards', easing: ease }
+        );
+
+        for (var s = 0; s < 12; s++) {
+          var gIdx = (cur + s) % 12;
+          garmentEls[gIdx].animate(
+            [
+              { opacity: 0, translate: '0 -14px' },
+              { opacity: 1, translate: '0 0' }
+            ],
+            { duration: 900, delay: 250 + s * 35, fill: 'backwards', easing: ease }
+          );
+        }
+
+        var revealLines = document.querySelectorAll('.reveal-line');
+        for (var r = 0; r < revealLines.length; r++) {
+          revealLines[r].animate(
+            [
+              { transform: 'translateY(105%)', opacity: 0 },
+              { transform: 'translateY(0)', opacity: 1 }
+            ],
+            { duration: 1000, delay: 650 + r * 70, fill: 'backwards', easing: ease }
+          );
+        }
+
+        var seqEls = [leftIndex, infoRule, btnDetails, pagerEl, footerEl, hintEl];
+        for (var q = 0; q < seqEls.length; q++) {
+          seqEls[q].animate(
+            [{ opacity: 0 }, { opacity: 1 }],
+            { duration: 900, delay: 900 + q * 70, fill: 'backwards', easing: ease }
+          );
+        }
+      }
+
+      // Initialize
+      updateLayout();
+      layoutGarments();
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', runOpeningAnimation);
+      } else {
+        runOpeningAnimation();
+      }
+    })();
+  </script>
+</body>
+</html>
